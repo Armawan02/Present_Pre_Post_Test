@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sosialisasi SIMAKPI - Evaluasi & Presensi</title>
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- SweetAlert2 for beautiful alerts -->
+    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Chart.js for Admin Panel -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF & AutoTable for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        /* CSS VARIABLES & THEMING */
+        :root {
+            /* Base Colors */
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #10b981;
+            --secondary-hover: #059669;
+            --accent: #f59e0b;
+            
+            /* Dark Theme Variables (Default) */
+            --background: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --surface-hover: rgba(30, 41, 59, 0.9);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --icon-bg: rgba(255, 255, 255, 0.05);
+            --chart-grid: rgba(255, 255, 255, 0.1);
+            --gradient-1: rgba(79, 70, 229, 0.15);
+            --gradient-2: rgba(16, 185, 129, 0.15);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            /* Light Theme Variables */
+            --background: #f8fafc;
+            --surface: rgba(255, 255, 255, 0.85);
+            --surface-hover: rgba(255, 255, 255, 1);
+            --border: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --input-bg: #ffffff;
+            --card-bg: rgba(0, 0, 0, 0.02);
+            --icon-bg: rgba(0, 0, 0, 0.05);
+            --chart-grid: rgba(0, 0, 0, 0.1);
+            --gradient-1: rgba(79, 70, 229, 0.08);
+            --gradient-2: rgba(16, 185, 129, 0.08);
+            --shadow-color: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+            /* Dynamic gradient background */
+            background-image: 
+                radial-gradient(circle at 15% 50%, var(--gradient-1), transparent 35%),
+                radial-gradient(circle at 85% 30%, var(--gradient-2), transparent 35%);
+            background-attachment: fixed;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        /* HEADER & THEME TOGGLE */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            padding: 1rem 2rem 0;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .theme-toggle {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px var(--shadow-color);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            background: var(--surface-hover);
+        }
+
+        header {
+            text-align: center;
+            padding: 1rem 1rem 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        header h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5b4fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        [data-theme="light"] header h1 {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* MAIN CONTAINER (GLASSMORPHISM) */
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            padding: 2.5rem;
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 25px 50px -12px var(--shadow-color);
+            position: relative;
+            transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        /* VIEWS (SPA Routing) */
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* DASHBOARD CARDS */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            background: var(--surface-hover);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.15);
+        }
+
+        .card.secondary:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .card-icon {
+            font-size: 2.8rem;
+            background: var(--icon-bg);
+            width: 85px;
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.1);
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .card.secondary:hover .card-icon {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .card h2 {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            color: var(--text-main);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            border-color: var(--border);
+            filter: grayscale(100%);
+        }
+        .card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            background: var(--card-bg);
+            border-color: var(--border);
+        }
+        .card.disabled .card-icon {
+            background: var(--icon-bg);
+        }
+        .card.disabled:hover .card-icon {
+            transform: none;
+            background: var(--icon-bg);
+        }
+
+        /* FORMS & INPUTS */
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 1.05rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+            background: var(--surface-hover);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 1.2em;
+        }
+        
+        select.form-control option {
+            background: var(--background);
+            color: var(--text-main);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.9rem 1.8rem;
+            border: none;
+            border-radius: 12px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: var(--transition);
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            margin-top: 1rem;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--icon-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            transform: translateY(-2px);
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.5rem 0;
+            margin-bottom: 1.5rem;
+            font-family: var(--font-body);
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-back:hover {
+            color: var(--text-main);
+            transform: translateX(-4px);
+        }
+
+        /* SIGNATURE CANVAS */
+        .signature-container {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            background: #ffffff; /* Always white so ink shows clearly */
+            position: relative;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        
+        .signature-container:focus-within {
+            border-color: var(--primary);
+        }
+        
+        canvas#signaturePad {
+            width: 100%;
+            height: 220px;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        
+        .clear-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.1);
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(4px);
+        }
+        
+        .clear-btn:hover {
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* LIKERT SCALE (PRE/POST TEST) */
+        .instructions {
+            background: var(--gradient-1);
+            border-left: 4px solid var(--primary);
+            padding: 1.2rem 1.5rem;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .instructions ul {
+            list-style: none;
+            margin-top: 0.8rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.8rem;
+            margin-bottom: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .question-card:hover {
+            border-color: rgba(79, 70, 229, 0.3);
+            background: var(--icon-bg);
+        }
+
+        /* ADMIN TABS */
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0;
+            overflow-x: auto;
+        }
+        .admin-tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .admin-tab-btn:hover {
+            color: var(--text-main);
+        }
+        .admin-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .admin-tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .admin-tab-content.active {
+            display: block;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 1.2rem;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .likert-options {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: var(--background);
+            padding: 0.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .likert-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .likert-option input[type="radio"] {
+            display: none;
+        }
+
+        .likert-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 0;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 1.15rem;
+            border: 1px solid transparent;
+        }
+
+        .likert-option label span {
+            font-size: 0.75rem;
+            font-weight: 400;
+            margin-top: 0.3rem;
+            opacity: 0.8;
+        }
+
+        .likert-option input[type="radio"]:checked + label {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary-hover);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* ADMIN PANEL & CHARTS */
+        .admin-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px var(--shadow-color);
+            backdrop-filter: blur(8px);
+        }
+        
+        .admin-trigger:hover {
+            background: var(--surface-hover);
+            color: var(--text-main);
+            transform: scale(1.1) rotate(45deg);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--gradient-2);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 16px;
+            padding: 1.8rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 500;}
+        .stat-card .value { font-size: 2.5rem; font-weight: 800; font-family: var(--font-heading); color: var(--secondary); }
+
+        .chart-container {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            height: 450px;
+            position: relative;
+        }
+
+        /* RESPONSIVE FLUIDITY FOR MOBILE */
+        @media (max-width: 768px) {
+            .app-container { 
+                margin: 0.5rem; 
+                padding: 1.5rem; 
+                border-radius: 24px;
+            }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .card { padding: 2rem 1.5rem; }
+            
+            /* Make Likert Scale highly tappable on mobile */
+            .likert-options { 
+                flex-direction: column; 
+                gap: 0.5rem; 
+                padding: 0.8rem;
+            }
+            .likert-option label { 
+                flex-direction: row; 
+                justify-content: flex-start; 
+                padding: 1.2rem; 
+                gap: 1.2rem; 
+                font-size: 1.2rem;
+                background: var(--card-bg);
+                border: 1px solid var(--border);
+            }
+            .likert-option input[type="radio"]:checked + label {
+                transform: scale(1.02);
+            }
+            .likert-option label span { margin-top: 0; font-size: 1rem; }
+            
+            .stats-grid { grid-template-columns: 1fr; gap: 1rem; }
+            .chart-container { height: 350px; padding: 1rem; }
+        }
+
+        /* LOADING OVERLAY */
+        #loadingOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            color: white;
+        }
+        [data-theme="light"] #loadingOverlay {
+            background: rgba(255, 255, 255, 0.9);
+            color: #0f172a;
+        }
+        #loadingOverlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(148, 163, 184, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="font-family: var(--font-heading); font-weight: 500;">Memproses data...</p>
+    </div>
+
+    <!-- THEME TOGGLE (TOP BAR) -->
+    <div class="top-bar">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode" id="themeBtn">
+            <svg id="moon-icon" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            <svg id="sun-icon" style="display: none;" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        </button>
+    </div>
+
+    <!-- ADMIN TRIGGER -->
+    <button class="admin-trigger" onclick="promptAdminLogin()" title="Admin Dashboard">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+    </button>
+
+    <header>
+        <h1>Sosialisasi SIMAKPI</h1>
+        <p>Aplikasi Sistem Manajemen Kerja Praktik Industri menggunakan Metode Workflow<br>Program Studi Informatika, Fakultas Teknik, Universitas Sulawesi Barat</p>
+    </header>
+
+    <main class="app-container">
+        
+        <!-- 1. VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 0.5rem; color: var(--text-main);">Selamat Datang, Peserta Sosialisasi</h2>
+                <p style="color: var(--text-muted);">Silakan pilih menu di bawah ini untuk memulai.</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Card Absensi -->
+                <div class="card secondary" id="card-absensi" onclick="checkAccess('absensi')">
+                    <div class="card-icon">📝</div>
+                    <h2>Presensi Kehadiran</h2>
+                    <p>Isi daftar hadir dan tanda tangan digital peserta sosialisasi.</p>
+                </div>
+                <!-- Card Pre Test -->
+                <div class="card" id="card-pretest" onclick="checkAccess('pretest')">
+                    <div class="card-icon">🧠</div>
+                    <h2>Pre-Test</h2>
+                    <p>Evaluasi tingkat pemahaman awal sebelum pemaparan materi.</p>
+                </div>
+                <!-- Card Post Test -->
+                <div class="card" id="card-posttest" onclick="checkAccess('posttest')">
+                    <div class="card-icon">🚀</div>
+                    <h2>Post-Test</h2>
+                    <p>Evaluasi tingkat pemahaman akhir setelah pemaparan materi.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. VIEW: ABSENSI -->
+        <section id="view-absensi" class="view">
+            <button class="btn-back" onclick="navTo('dashboard')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali ke Beranda
+            </button>
+            <h2 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 1.5rem;">Form Presensi Kehadiran</h2>
+            
+            <form id="formAbsensi" onsubmit="submitAbsensi(event)">
+                <div class="form-group">
+                    <label for="absName">Nama Lengkap</label>
+                    <input type="text" id="absName" class="form-control" required placeholder="Masukkan nama lengkap Anda">
+                </div>
+                
+                <div class="form-group">
+                    <label for="absNim">NIM / NIDN</label>
+                    <input type="text" id="absNim" class="form-control" required placeholder="Masukkan NIM atau NIDN">
+                </div>
+                
+                <div class="form-group">
+                    <label for="absRole">Peran dalam SIMAKPI</label>
+                    <select id="absRole" class="form-control" required>
+                        <option value="" disabled selected>-- Pilih Peran --</option>
+                        <option value="Mahasiswa">Mahasiswa</option>
+                        <option value="Dosen Pembimbing">Dosen Pembimbing</option>
+                        <option value="Dosen Penguji">Dosen Penguji</option>
+                        <option value="Koordinator KPI">Koordinator KPI</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tanda Tangan Digital</label>
+                    <div class="signature-container">
+                        <button type="button" class="clear-btn" onclick="clearSignature()">Hapus Tanda Tangan</button>
+                        <canvas id="signaturePad"></canvas>
+                    </div>
+                    <small style="color: var(--text-muted); font-size: 0.85rem;">Gunakan mouse atau sentuh layar untuk tanda tangan.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Kirim Presensi</button>
+            </form>
+        </section>
+
+        <!-- 3. VIEW: TEST (PRE & POST) -->
+        <section id="view-test" class="view">
+            <button class="btn-back" onclick="navTo('dashboard')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali
+            </button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <h2 id="testTitle" style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--accent);">Pre-Test</h2>
+                <span id="testDateBadge" style="background: var(--icon-bg); color: var(--text-muted); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.9rem; border: 1px solid var(--border);"></span>
+            </div>
+
+            <form id="formTest" onsubmit="submitTest(event)">
+                <!-- Identitas -->
+                <div style="background: var(--card-bg); padding: 1.8rem; border-radius: 16px; margin-bottom: 2rem; border: 1px solid var(--border);">
+                    <h3 style="margin-bottom: 1.2rem; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 0.8rem; font-family: var(--font-heading);">A. IDENTITAS PESERTA</h3>
+                    
+                    <div class="form-group">
+                        <label for="testName">Nama Lengkap</label>
+                        <input type="text" id="testName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="testNim">NIM / NIDN</label>
+                        <input type="text" id="testNim" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="testRole">Peran</label>
+                        <select id="testRole" class="form-control" required>
+                            <option value="" disabled selected>-- Pilih Peran --</option>
+                            <option value="Mahasiswa">Mahasiswa</option>
+                            <option value="Dosen Pembimbing">Dosen Pembimbing</option>
+                            <option value="Dosen Penguji">Dosen Penguji</option>
+                            <option value="Koordinator KPI">Koordinator KPI</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Petunjuk -->
+                <div class="instructions">
+                    <strong style="font-family: var(--font-heading); font-size: 1.1rem;">B. PETUNJUK PENGISIAN</strong><br>
+                    Berilah penilaian pada skala 1-5 yang paling sesuai dengan kondisi Anda.
+                    <ul>
+                        <li><strong>1 (STP)</strong>: Sangat Tidak Paham</li>
+                        <li><strong>2 (TP)</strong>: Tidak Paham</li>
+                        <li><strong>3 (CP)</strong>: Cukup Paham</li>
+                        <li><strong>4 (P)</strong>: Paham</li>
+                        <li><strong>5 (SP)</strong>: Sangat Paham</li>
+                    </ul>
+                </div>
+
+                <!-- Pertanyaan Dinamis -->
+                <div id="questionsContainer">
+                    <h3 style="margin-bottom: 1.2rem; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 0.8rem; font-family: var(--font-heading);">C. DAFTAR PERTANYAAN</h3>
+                    <!-- Injected via JS -->
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 2rem; font-size: 1.1rem; padding: 1.2rem;">Kirim Jawaban Kuesioner</button>
+            </form>
+        </section>
+
+        <!-- 4. VIEW: ADMIN DASHBOARD -->
+        <section id="view-admin" class="view">
+            <button class="btn-back" onclick="navTo('dashboard')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali ke Beranda
+            </button>
+            <h2 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 1.5rem;">Dashboard Analisis & Rekap Data</h2>
+            
+            <!-- PENGATURAN AKSES FORM -->
+            <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem;">
+                <h3 style="font-family: var(--font-heading); margin-bottom: 1rem; color: var(--accent); font-size: 1.2rem;">Pengaturan Akses Form</h3>
+                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="toggleAbsensi" style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="font-weight: 500;">Presensi Kehadiran</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="togglePreTest" style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="font-weight: 500;">Pre-Test</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="togglePostTest" style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="font-weight: 500;">Post-Test</span>
+                    </label>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 0; width: auto; padding: 0.6rem 1.2rem; font-size: 0.95rem;" onclick="saveSystemStatus()">Simpan Pengaturan Akses</button>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <button class="btn btn-secondary" onclick="loadAdminData()" id="btnRefreshAdmin">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Muat Ulang Data
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Absensi</h3>
+                    <div class="value" id="statAbsen">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Pre-Test</h3>
+                    <div class="value" id="statPre">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Post-Test</h3>
+                    <div class="value" id="statPost">0</div>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="chart-container">
+                <canvas id="analysisChart"></canvas>
+            </div>
+
+            <!-- TAB NAVIGATION -->
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" onclick="switchAdminTab('tab-absensi', this)">Absensi</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-pretest', this)">Pre-Test</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-posttest', this)">Post-Test</button>
+            </div>
+
+            <!-- Tabel Absensi -->
+            <div id="tab-absensi" class="admin-tab-content active">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <h3 style="font-family: var(--font-heading); margin: 0;">Daftar Presensi Kehadiran</h3>
+                        <button class="btn btn-secondary" onclick="exportToPDF('absensi')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background: var(--secondary); color: white; border-color: var(--secondary);">⬇ Download PDF</button>
+                    </div>
+                    <input type="text" id="searchAbsensi" placeholder="Cari Nama / NIM..." class="form-control" style="width: auto; min-width: 250px; padding: 0.5rem 1rem;" oninput="renderTableAbsensi()">
+                </div>
+                <div style="overflow-x: auto; margin-bottom: 2rem; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);">
+                    <table id="tableAbsensi" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border); background: var(--icon-bg);">
+                                <th style="padding: 1rem; width: 50px; text-align: center;">No</th>
+                                <th style="padding: 1rem;">Nama</th>
+                                <th style="padding: 1rem;">NIM/NIDN</th>
+                                <th style="padding: 1rem;">Peran</th>
+                                <th style="padding: 1rem;">Tanda Tangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyAbsensi">
+                            <tr><td colspan="5" style="padding: 1rem; text-align: center;">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabel Pre-Test -->
+            <div id="tab-pretest" class="admin-tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <h3 style="font-family: var(--font-heading); margin: 0;">Daftar Evaluasi Pre-Test</h3>
+                        <button class="btn btn-secondary" onclick="exportToPDF('pretest')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background: var(--secondary); color: white; border-color: var(--secondary);">⬇ Download PDF</button>
+                    </div>
+                    <input type="text" id="searchPreTest" placeholder="Cari Nama / NIM..." class="form-control" style="width: auto; min-width: 250px; padding: 0.5rem 1rem;" oninput="renderTablePreTest()">
+                </div>
+                <div style="overflow-x: auto; margin-bottom: 2rem; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);">
+                    <table id="tablePreTest" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border); background: var(--icon-bg);">
+                                <th style="padding: 1rem; width: 50px; text-align: center;">No</th>
+                                <th style="padding: 1rem;">Nama</th>
+                                <th style="padding: 1rem;">NIM/NIDN</th>
+                                <th style="padding: 1rem;">Peran</th>
+                                <th style="padding: 1rem; text-align: center;">Total Skor</th>
+                                <th style="padding: 1rem; text-align: center;">Rata-rata</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPreTest">
+                            <tr><td colspan="6" style="padding: 1rem; text-align: center;">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabel Post-Test -->
+            <div id="tab-posttest" class="admin-tab-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <h3 style="font-family: var(--font-heading); margin: 0;">Daftar Evaluasi Post-Test</h3>
+                        <button class="btn btn-secondary" onclick="exportToPDF('posttest')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background: var(--secondary); color: white; border-color: var(--secondary);">⬇ Download PDF</button>
+                    </div>
+                    <input type="text" id="searchPostTest" placeholder="Cari Nama / NIM..." class="form-control" style="width: auto; min-width: 250px; padding: 0.5rem 1rem;" oninput="renderTablePostTest()">
+                </div>
+                <div style="overflow-x: auto; margin-bottom: 2rem; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);">
+                    <table id="tablePostTest" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border); background: var(--icon-bg);">
+                                <th style="padding: 1rem; width: 50px; text-align: center;">No</th>
+                                <th style="padding: 1rem;">Nama</th>
+                                <th style="padding: 1rem;">NIM/NIDN</th>
+                                <th style="padding: 1rem;">Peran</th>
+                                <th style="padding: 1rem; text-align: center;">Total Skor</th>
+                                <th style="padding: 1rem; text-align: center;">Rata-rata</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyPostTest">
+                            <tr><td colspan="6" style="padding: 1rem; text-align: center;">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="background: var(--card-bg); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border); font-size: 0.95rem; color: var(--text-muted); text-align: center;">
+                *Data lengkap dapat diakses langsung pada Google Sheet yang terhubung dengan Script ini.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- KONFIGURASI VERCEL / GITHUB PAGES ---
+        // Jika Anda men-deploy index.html ini di Vercel/GitHub, masukkan URL Web App Google Script Anda di bawah ini:
+        // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+        const GAS_API_URL = ""; 
+
+        // --- 1. DATA PERTANYAAN ---
+        const questionsList = [
+            "Saya memahami apa itu SIMAKPI dan tujuan penggunaannya dalam proses Kerja Praktik Industri",
+            "Saya memahami peran dan tanggung jawab saya (role) di dalam sistem SIMAKPI",
+            "Saya memahami cara mendaftarkan akun dan melakukan verifikasi email di SIMAKPI",
+            "Saya memahami alur lengkap proses KPI dari tahap pendaftaran hingga penilaian akhir melalui SIMAKPI",
+            "Saya memahami cara mengunggah transkrip nilai dan persyaratan akademik minimum untuk mengikuti KPI",
+            "Saya memahami cara membentuk kelompok atau bergabung dengan kelompok KPI melalui SIMAKPI",
+            "Saya memahami cara mengunggah proposal KPI dan proses peninjauan oleh Koordinator KPI",
+            "Saya memahami cara menggunakan fitur absensi harian dan pengaturan jadwal kerja di SIMAKPI",
+            "Saya memahami cara mengisi dan mengirimkan logbook harian serta proses verifikasinya",
+            "Saya memahami cara mengunggah laporan akhir dan mengikuti proses ujian KPI melalui SIMAKPI",
+            "Saya memahami cara membaca dan merespons status pengajuan (seperti Revisi, Ditolak, atau Disetujui) yang tampil di dashboard",
+            "Saya memahami langkah yang harus dilakukan apabila OCR gagal membaca dokumen yang saya unggah",
+            "Saya memahami cara mengunduh dokumen hasil KPI seperti lembar absensi, logbook, dan berita acara ujian melalui SIMAKPI"
+        ];
+
+        // Global State
+        let currentTestType = ''; 
+        let signaturePadCanvas, ctx, isDrawing = false;
+        let chartInstance = null;
+        let currentAdminCredentials = null;
+        let systemStatus = { absensiOpen: true, preTestOpen: true, postTestOpen: true };
+        let currentAbsensiData = [];
+        let currentPreTestData = [];
+        let currentPostTestData = [];
+        let currentFilteredData = [];
+        let currentFilteredPreTest = [];
+        let currentFilteredPostTest = [];
+
+        // --- TAB SWITCHER LOGIC ---
+        function switchAdminTab(tabId, btnElement) {
+            // Hilangkan class active dari semua tombol
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+            // Hilangkan class active dari semua konten tab
+            document.querySelectorAll('.admin-tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Tambahkan class active ke tombol yang diklik dan konten yang sesuai
+            btnElement.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // --- 2. INISIALISASI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+            initSignaturePad();
+            document.getElementById('testDateBadge').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            // Init Theme
+            const savedTheme = localStorage.getItem('simakpi_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+
+            fetchSystemStatus();
+        });
+
+        function fetchSystemStatus() {
+            executeBackendCall('getSystemStatus', [], function(res) {
+                if(res.status === 'success') {
+                    systemStatus = res.data;
+                    updateDashboardCards();
+                }
+            });
+        }
+
+        function updateDashboardCards() {
+            const cardAbsensi = document.getElementById('card-absensi');
+            const cardPreTest = document.getElementById('card-pretest');
+            const cardPostTest = document.getElementById('card-posttest');
+
+            if (systemStatus.absensiOpen) cardAbsensi.classList.remove('disabled');
+            else cardAbsensi.classList.add('disabled');
+
+            if (systemStatus.preTestOpen) cardPreTest.classList.remove('disabled');
+            else cardPreTest.classList.add('disabled');
+
+            if (systemStatus.postTestOpen) cardPostTest.classList.remove('disabled');
+            else cardPostTest.classList.add('disabled');
+        }
+
+        function checkAccess(type) {
+            if (type === 'absensi' && !systemStatus.absensiOpen) {
+                return Swal.fire('Ditutup', 'Form Presensi Kehadiran saat ini ditutup oleh Admin.', 'info');
+            }
+            if (type === 'pretest' && !systemStatus.preTestOpen) {
+                return Swal.fire('Ditutup', 'Form Pre-Test saat ini ditutup oleh Admin.', 'info');
+            }
+            if (type === 'posttest' && !systemStatus.postTestOpen) {
+                return Swal.fire('Ditutup', 'Form Post-Test saat ini ditutup oleh Admin.', 'info');
+            }
+
+            if (type === 'absensi') navTo('absensi');
+            else startTest(type);
+        }
+
+        // --- THEME TOGGLE LOGIC ---
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('simakpi_theme', newTheme);
+            updateThemeIcon(newTheme);
+
+            // Re-render chart text colors if it exists
+            if (chartInstance) {
+                const textColor = newTheme === 'dark' ? '#f8fafc' : '#0f172a';
+                const gridColor = newTheme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+                
+                chartInstance.options.plugins.legend.labels.color = textColor;
+                chartInstance.options.plugins.title.color = textColor;
+                chartInstance.options.scales.x.ticks.color = textColor;
+                chartInstance.options.scales.y.ticks.color = textColor;
+                chartInstance.options.scales.x.grid.color = gridColor;
+                chartInstance.options.scales.y.grid.color = gridColor;
+                chartInstance.update();
+            }
+        }
+
+        function updateThemeIcon(theme) {
+            if(theme === 'light') {
+                document.getElementById('sun-icon').style.display = 'none';
+                document.getElementById('moon-icon').style.display = 'block';
+            } else {
+                document.getElementById('moon-icon').style.display = 'none';
+                document.getElementById('sun-icon').style.display = 'block';
+            }
+        }
+
+        // --- 3. ROUTING SEDERHANA ---
+        function navTo(viewId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewId === 'absensi') {
+                // Resize canvas properly when view becomes visible
+                setTimeout(resizeCanvas, 100);
+            }
+        }
+
+        function startTest(type) {
+            currentTestType = type; 
+            const titleEl = document.getElementById('testTitle');
+            if (type === 'pretest') {
+                titleEl.innerText = 'Form Pre-Test';
+                titleEl.style.color = 'var(--accent)';
+            } else {
+                titleEl.innerText = 'Form Post-Test';
+                titleEl.style.color = 'var(--secondary)';
+            }
+            document.getElementById('formTest').reset();
+            navTo('test');
+        }
+
+        // --- 4. RENDER PERTANYAAN DINAMIS ---
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            let html = '';
+            
+            questionsList.forEach((q, index) => {
+                const num = index + 1;
+                html += `
+                <div class="question-card">
+                    <div class="question-text">${num}. ${q}</div>
+                    <div class="likert-options">
+                        ${[1,2,3,4,5].map(val => {
+                            const labels = ['STP', 'TP', 'CP', 'P', 'SP'];
+                            return `
+                            <div class="likert-option">
+                                <input type="radio" name="q${num}" id="q${num}_${val}" value="${val}" required>
+                                <label for="q${num}_${val}">
+                                    <span style="font-size: 1.15rem; font-weight: 700; opacity: 1;">${val}</span> 
+                                    <span>${labels[val-1]}</span>
+                                </label>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                `;
+            });
+            container.innerHTML += html;
+        }
+
+        // --- 5. LOGIKA SIGNATURE CANVAS ---
+        function initSignaturePad() {
+            signaturePadCanvas = document.getElementById('signaturePad');
+            ctx = signaturePadCanvas.getContext('2d');
+            
+            signaturePadCanvas.addEventListener('mousedown', startDrawing);
+            signaturePadCanvas.addEventListener('mousemove', draw);
+            signaturePadCanvas.addEventListener('mouseup', stopDrawing);
+            signaturePadCanvas.addEventListener('mouseout', stopDrawing);
+            
+            signaturePadCanvas.addEventListener('touchstart', handleTouchStart, {passive: false});
+            signaturePadCanvas.addEventListener('touchmove', handleTouchMove, {passive: false});
+            signaturePadCanvas.addEventListener('touchend', stopDrawing);
+            
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        function resizeCanvas() {
+            if(!signaturePadCanvas || signaturePadCanvas.offsetParent === null) return;
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            const container = signaturePadCanvas.parentElement;
+            signaturePadCanvas.width = container.offsetWidth * ratio;
+            signaturePadCanvas.height = container.offsetHeight * ratio;
+            ctx.scale(ratio, ratio);
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#0f172a'; // Selalu hitam/gelap agar jelas di background canvas putih
+        }
+
+        function getPointerPos(e) {
+            const rect = signaturePadCanvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault(); 
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent("mousedown", { clientX: touch.clientX, clientY: touch.clientY });
+            signaturePadCanvas.dispatchEvent(mouseEvent);
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent("mousemove", { clientX: touch.clientX, clientY: touch.clientY });
+            signaturePadCanvas.dispatchEvent(mouseEvent);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getPointerPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, signaturePadCanvas.width, signaturePadCanvas.height);
+        }
+
+        function isCanvasBlank(canvas) {
+            const blank = document.createElement('canvas');
+            blank.width = canvas.width;
+            blank.height = canvas.height;
+            return canvas.toDataURL() === blank.toDataURL();
+        }
+
+        // Kompresi Canvas Tanda Tangan agar tidak berat (lalot) dikirim ke server
+        function getCompressedSignature() {
+            const tempCanvas = document.createElement('canvas');
+            // Perkecil ukuran maksimal 300px agar base64 sangat ringan (~10KB vs ~2MB)
+            const scale = Math.min(300 / signaturePadCanvas.width, 1);
+            tempCanvas.width = signaturePadCanvas.width * scale;
+            tempCanvas.height = signaturePadCanvas.height * scale;
+            const tCtx = tempCanvas.getContext('2d');
+            
+            // Isi latar belakang putih sebelum diekspor ke JPEG
+            tCtx.fillStyle = '#ffffff';
+            tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            tCtx.drawImage(signaturePadCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // Ekspor sebagai JPEG terkompresi
+            return tempCanvas.toDataURL('image/jpeg', 0.6);
+        }
+
+        // --- 6. SUBMIT DATA KE GOOGLE APPS SCRIPT ---
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function executeBackendCall(functionName, args, onSuccess) {
+            showLoading();
+            
+            // 1. Jika dijalankan di dalam Google Apps Script (Metode Bawaan)
+            if (typeof google !== 'undefined' && google.script) {
+                google.script.run
+                    .withSuccessHandler(function(res) {
+                        hideLoading();
+                        if(res && res.status === 'success') {
+                            onSuccess(res);
+                        } else {
+                            const errMsg = res ? res.message : 'Terjadi kesalahan saat memproses data dari server.';
+                            Swal.fire('Error', errMsg, 'error');
+                            if (!res && functionName === 'getDashboardData') {
+                                const btn = document.getElementById('btnRefreshAdmin');
+                                if (btn) {
+                                    btn.innerHTML = 'Muat Ulang Data';
+                                    btn.disabled = false;
+                                }
+                            }
+                        }
+                    })
+                    .withFailureHandler(function(err) {
+                        hideLoading();
+                        Swal.fire('Error', 'Gagal menghubungi server Google.', 'error');
+                    })
+                    [functionName].apply(null, args);
+            } 
+            // 2. Jika dijalankan di Vercel/GitHub Pages (Metode REST API Fetch)
+            else if (GAS_API_URL && GAS_API_URL.trim() !== "") {
+                const payload = {
+                    action: functionName,
+                    payload: args[0], // Sesuai urutan args (biasanya arg 0 adalah payload, arg 1 type)
+                    type: args[1],
+                    args: args // Kirimkan semua args untuk fungsi seperti verifyAdmin yang punya banyak argumen
+                };
+
+                fetch(GAS_API_URL, {
+                    method: 'POST',
+                    // Gunakan text/plain untuk bypass preflight CORS
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                })
+                .then(response => response.json())
+                .then(res => {
+                    hideLoading();
+                    if(res && res.status === 'success') {
+                        onSuccess(res);
+                    } else {
+                        const errMsg = res ? res.message : 'Terjadi kesalahan saat memproses data dari API.';
+                        Swal.fire('Error', errMsg, 'error');
+                        if (!res && functionName === 'getDashboardData') {
+                            const btn = document.getElementById('btnRefreshAdmin');
+                            if (btn) {
+                                btn.innerHTML = 'Muat Ulang Data';
+                                btn.disabled = false;
+                            }
+                        }
+                    }
+                })
+                .catch(err => {
+                    hideLoading();
+                    console.error("Fetch API Error:", err);
+                    Swal.fire('Error', 'Gagal menghubungi server API. Pastikan URL GAS_API_URL sudah benar dan Web App diset ke "Anyone".', 'error');
+                });
+            }
+            // 3. Fallback jika berjalan di lokal tanpa URL API
+            else {
+                setTimeout(() => {
+                    hideLoading();
+                    console.warn("MOCK: Not in Google Apps Script environment and GAS_API_URL is empty.");
+                    if(functionName === 'getDashboardData') {
+                        onSuccess({
+                            status: 'success',
+                            data: {
+                                totalAbsensi: 24, totalPreTest: 18, totalPostTest: 15,
+                                preTestAverages: [2.1, 2.3, 1.8, 2.0, 3.1, 2.5, 2.2, 3.0, 2.8, 1.9, 2.4, 2.1, 2.5],
+                                postTestAverages: [4.5, 4.2, 4.8, 4.0, 4.9, 4.5, 4.2, 4.7, 4.8, 4.1, 4.4, 4.3, 4.6]
+                            }
+                        });
+                    } else if (functionName === 'getSystemStatus') {
+                        onSuccess({status: 'success', data: {absensiOpen: true, preTestOpen: true, postTestOpen: true}});
+                    } else if (functionName === 'updateSystemStatus') {
+                        onSuccess({status: 'success', message: 'Pengaturan akses berhasil disimpan (Simulasi).'});
+                    } else {
+                        onSuccess({ status: 'success', message: 'Data simulasi berhasil dikirim' });
+                    }
+                }, 1500);
+            }
+        }
+
+        function submitAbsensi(e) {
+            e.preventDefault();
+            if(isCanvasBlank(signaturePadCanvas)) {
+                Swal.fire({
+                    title: 'Perhatian', 
+                    text: 'Mohon isi tanda tangan Anda terlebih dahulu.', 
+                    icon: 'warning',
+                    confirmButtonColor: 'var(--primary)'
+                });
+                return;
+            }
+
+            const payload = {
+                nama: document.getElementById('absName').value,
+                nim: document.getElementById('absNim').value,
+                peran: document.getElementById('absRole').value,
+                signature: getCompressedSignature() // Ekspor versi ringan
+            };
+
+            executeBackendCall('submitData', ['absensi', payload], function(res) {
+                Swal.fire({
+                    title: 'Berhasil!', 
+                    text: 'Kehadiran Anda telah dicatat.', 
+                    icon: 'success',
+                    confirmButtonColor: 'var(--primary)'
+                }).then(() => {
+                    document.getElementById('formAbsensi').reset();
+                    clearSignature();
+                    navTo('dashboard');
+                });
+            });
+        }
+
+        function submitTest(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(document.getElementById('formTest'));
+            const payload = {
+                nama: document.getElementById('testName').value,
+                nim: document.getElementById('testNim').value,
+                peran: document.getElementById('testRole').value,
+                tanggal: new Date().toLocaleDateString('id-ID')
+            };
+
+            for(let i=1; i<=13; i++) {
+                const val = formData.get('q'+i);
+                if(!val) {
+                    Swal.fire({
+                        title: 'Perhatian', 
+                        text: `Anda belum menjawab pertanyaan nomor ${i}.`, 
+                        icon: 'warning',
+                        confirmButtonColor: 'var(--primary)'
+                    });
+                    
+                    // Scroll to missing question
+                    const missingEl = document.querySelector(`input[name="q${i}"]`).closest('.question-card');
+                    missingEl.scrollIntoView({behavior: 'smooth', block: 'center'});
+                    missingEl.style.borderColor = 'var(--accent)';
+                    setTimeout(() => missingEl.style.borderColor = 'var(--border)', 2000);
+                    return;
+                }
+                payload['q'+i] = val;
+            }
+
+            executeBackendCall('submitData', [currentTestType, payload], function(res) {
+                const typeLabel = currentTestType === 'pretest' ? 'Pre-Test' : 'Post-Test';
+                Swal.fire({
+                    title: 'Berhasil!', 
+                    text: `Data ${typeLabel} Anda berhasil disimpan. Terima kasih!`, 
+                    icon: 'success',
+                    confirmButtonColor: 'var(--primary)'
+                }).then(() => {
+                    document.getElementById('formTest').reset();
+                    navTo('dashboard');
+                });
+            });
+        }
+
+        // --- 7. LOGIKA ADMIN PANEL & CHART.JS ---
+        function promptAdminLogin() {
+            if (currentAdminCredentials) {
+                loadAdminData();
+                return;
+            }
+
+            Swal.fire({
+                title: 'Login Admin',
+                html: `
+                    <input id="swal-input1" class="swal2-input" placeholder="Username / Email" style="margin-bottom: 0.5rem;">
+                    <input id="swal-input2" type="password" class="swal2-input" placeholder="Password">
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Login',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: 'var(--primary)',
+                preConfirm: () => {
+                    const username = document.getElementById('swal-input1').value;
+                    const password = document.getElementById('swal-input2').value;
+                    if (!username || !password) {
+                        Swal.showValidationMessage('Username dan Password tidak boleh kosong');
+                        return false;
+                    }
+                    return new Promise((resolve) => {
+                        if (typeof google !== 'undefined' && google.script) {
+                            google.script.run
+                                .withSuccessHandler(function(res) {
+                                    if(res.status === 'success') {
+                                        resolve({ success: true, credentials: { username, password } });
+                                    } else {
+                                        Swal.showValidationMessage(res.message);
+                                        resolve({ success: false });
+                                    }
+                                })
+                                .withFailureHandler(function(err) {
+                                    Swal.showValidationMessage('Gagal menghubungi server');
+                                    resolve({ success: false });
+                                })
+                                .verifyAdmin(username, password);
+                        } else {
+                            setTimeout(() => {
+                                if (username === 'admin' && password === 'admin123') resolve({ success: true, credentials: { username, password } });
+                                else {
+                                    Swal.showValidationMessage('Kredensial salah! (Simulasi)');
+                                    resolve({ success: false });
+                                }
+                            }, 500);
+                        }
+                    });
+                }
+            }).then((result) => {
+                if (result.isConfirmed && result.value && result.value.success) {
+                    currentAdminCredentials = result.value.credentials;
+                    Swal.fire('Berhasil', 'Login berhasil', 'success').then(() => {
+                        loadAdminData();
+                    });
+                }
+            });
+        }
+
+        function saveSystemStatus() {
+            const payload = {
+                absensiOpen: document.getElementById('toggleAbsensi').checked,
+                preTestOpen: document.getElementById('togglePreTest').checked,
+                postTestOpen: document.getElementById('togglePostTest').checked
+            };
+
+            executeBackendCall('updateSystemStatus', [payload, currentAdminCredentials], function(res) {
+                Swal.fire({
+                    title: 'Berhasil', 
+                    text: res.message, 
+                    icon: 'success',
+                    confirmButtonColor: 'var(--primary)'
+                });
+                systemStatus = payload;
+                updateDashboardCards();
+            });
+        }
+
+        function loadAdminData() {
+            navTo('admin');
+            
+            document.getElementById('toggleAbsensi').checked = systemStatus.absensiOpen;
+            document.getElementById('togglePreTest').checked = systemStatus.preTestOpen;
+            document.getElementById('togglePostTest').checked = systemStatus.postTestOpen;
+
+            const btn = document.getElementById('btnRefreshAdmin');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = 'Memuat...';
+            btn.disabled = true;
+
+            executeBackendCall('getDashboardData', [], function(res) {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                
+                const data = res.data;
+                
+                // Animate Numbers
+                animateValue("statAbsen", 0, data.totalAbsensi, 1000);
+                animateValue("statPre", 0, data.totalPreTest, 1000);
+                animateValue("statPost", 0, data.totalPostTest, 1000);
+
+                renderChart(data.preTestAverages, data.postTestAverages);
+                
+                // Render Tabel Absensi
+                currentAbsensiData = data.recentAbsensi || [];
+                renderTableAbsensi();
+
+                // Render Tabel Pre-Test
+                currentPreTestData = data.allPreTest || [];
+                renderTablePreTest();
+
+                // Render Tabel Post-Test
+                currentPostTestData = data.allPostTest || [];
+                renderTablePostTest();
+            });
+        }
+
+
+
+        function viewSignature(index) {
+            if (!currentFilteredData[index]) return;
+            const row = currentFilteredData[index];
+            const keys = Object.keys(row);
+            const foundKey = keys.find(k => ['tanda', 'ttd', 'signature', 'bukti'].some(pk => k.toLowerCase().includes(pk)));
+            const ttd = foundKey ? row[foundKey] : '';
+
+            if (ttd.startsWith('http')) {
+                window.open(ttd, '_blank');
+            } else if (ttd.startsWith('data:image')) {
+                Swal.fire({
+                    title: 'Tanda Tangan Digital',
+                    imageUrl: ttd,
+                    imageAlt: 'Tanda Tangan',
+                    confirmButtonColor: 'var(--primary)',
+                    customClass: {
+                        image: 'swal-ttd-image'
+                    }
+                });
+            } else {
+                Swal.fire('Info', 'Format tanda tangan tidak valid atau belum disubmit.', 'info');
+            }
+        }
+
+        function renderTableAbsensi() {
+            const tbody = document.getElementById('tbodyAbsensi');
+            tbody.innerHTML = '';
+            const searchQuery = document.getElementById('searchAbsensi') ? document.getElementById('searchAbsensi').value.toLowerCase() : '';
+            
+            let filteredData = currentAbsensiData;
+
+            // Helper untuk mengambil nilai kolom berdasarkan kemungkinan nama header-nya
+            const getVal = (row, possibleKeys) => {
+                const keys = Object.keys(row);
+                const foundKey = keys.find(k => possibleKeys.some(pk => k.toLowerCase().includes(pk)));
+                return foundKey ? row[foundKey] : '';
+            };
+
+            if (searchQuery) {
+                filteredData = currentAbsensiData.filter(row => {
+                    const nama = (getVal(row, ['nama']) || '').toString().toLowerCase();
+                    const nim = (getVal(row, ['nim', 'nidn']) || '').toString().toLowerCase();
+                    return nama.includes(searchQuery) || nim.includes(searchQuery);
+                });
+            }
+
+            currentFilteredData = filteredData; // Simpan untuk diakses oleh viewSignature
+
+            if(filteredData.length > 0) {
+                filteredData.forEach((row, index) => {
+                    const nama = getVal(row, ['nama']) || '-';
+                    const nim = getVal(row, ['nim', 'nidn']) || '-';
+                    const peran = getVal(row, ['peran', 'role']) || '-';
+                    const ttd = getVal(row, ['tanda', 'ttd', 'signature', 'bukti']) || '';
+                    
+                    let btnHtml = 'Tidak ada';
+                    if (ttd && typeof ttd === 'string' && ttd.trim().length > 5) {
+                        btnHtml = `<button onclick="viewSignature(${index})" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 6px;">Lihat TTD</button>`;
+                    }
+
+                    tbody.innerHTML += `
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 1rem; text-align: center;">${index + 1}</td>
+                            <td style="padding: 1rem;">${nama}</td>
+                            <td style="padding: 1rem;">${nim}</td>
+                            <td style="padding: 1rem;">${peran}</td>
+                            <td style="padding: 1rem;">${btnHtml}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="5" style="padding: 1rem; text-align: center; color: var(--text-muted);">Tidak ada data kehadiran yang cocok.</td></tr>`;
+            }
+        }
+
+        function renderTablePreTest() {
+            const tbody = document.getElementById('tbodyPreTest');
+            const thead = document.querySelector('#tablePreTest thead tr');
+            tbody.innerHTML = '';
+            
+            const searchQuery = document.getElementById('searchPreTest') ? document.getElementById('searchPreTest').value.toLowerCase() : '';
+            let filteredData = currentPreTestData;
+
+            if (filteredData.length > 0) {
+                // Dynamically build headers
+                let sampleRow = filteredData[0];
+                let keys = Object.keys(sampleRow).filter(k => !k.toLowerCase().includes('timestamp') && !k.toLowerCase().includes('waktu'));
+                
+                let thHtml = `<th style="padding: 1rem; width: 50px; text-align: center;">No</th>`;
+                keys.forEach(k => {
+                    let displayName = k;
+                    if(k.match(/^\d+\./)) {
+                        displayName = "Q" + k.split('.')[0]; // Q1, Q2 etc
+                    }
+                    thHtml += `<th style="padding: 1rem;" title="${k}">${displayName}</th>`;
+                });
+                thead.innerHTML = thHtml;
+
+                if (searchQuery) {
+                    filteredData = currentPreTestData.filter(row => {
+                        const nama = (row['Nama'] || row['nama'] || '').toString().toLowerCase();
+                        const nim = (row['NIM'] || row['nim'] || row['NIDN'] || row['nidn'] || '').toString().toLowerCase();
+                        return nama.includes(searchQuery) || nim.includes(searchQuery);
+                    });
+                }
+            }
+
+            currentFilteredPreTest = filteredData;
+
+            if(filteredData.length > 0) {
+                let keys = Object.keys(filteredData[0]).filter(k => !k.toLowerCase().includes('timestamp') && !k.toLowerCase().includes('waktu'));
+                filteredData.forEach((row, index) => {
+                    let tr = `<tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem; text-align: center;">${index + 1}</td>`;
+                    keys.forEach(k => {
+                        let val = row[k] !== undefined && row[k] !== null ? row[k] : '-';
+                        if(typeof val === 'number') val = Math.round(val * 10) / 10;
+                        tr += `<td style="padding: 1rem;">${val}</td>`;
+                    });
+                    tr += `</tr>`;
+                    tbody.innerHTML += tr;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="100%" style="padding: 1rem; text-align: center; color: var(--text-muted);">Tidak ada data Pre-Test yang cocok.</td></tr>`;
+            }
+        }
+
+        function renderTablePostTest() {
+            const tbody = document.getElementById('tbodyPostTest');
+            const thead = document.querySelector('#tablePostTest thead tr');
+            tbody.innerHTML = '';
+            
+            const searchQuery = document.getElementById('searchPostTest') ? document.getElementById('searchPostTest').value.toLowerCase() : '';
+            let filteredData = currentPostTestData;
+
+            if (filteredData.length > 0) {
+                let sampleRow = filteredData[0];
+                let keys = Object.keys(sampleRow).filter(k => !k.toLowerCase().includes('timestamp') && !k.toLowerCase().includes('waktu'));
+                
+                let thHtml = `<th style="padding: 1rem; width: 50px; text-align: center;">No</th>`;
+                keys.forEach(k => {
+                    let displayName = k;
+                    if(k.match(/^\d+\./)) {
+                        displayName = "Q" + k.split('.')[0];
+                    }
+                    thHtml += `<th style="padding: 1rem;" title="${k}">${displayName}</th>`;
+                });
+                thead.innerHTML = thHtml;
+
+                if (searchQuery) {
+                    filteredData = currentPostTestData.filter(row => {
+                        const nama = (row['Nama'] || row['nama'] || '').toString().toLowerCase();
+                        const nim = (row['NIM'] || row['nim'] || row['NIDN'] || row['nidn'] || '').toString().toLowerCase();
+                        return nama.includes(searchQuery) || nim.includes(searchQuery);
+                    });
+                }
+            }
+
+            currentFilteredPostTest = filteredData;
+
+            if(filteredData.length > 0) {
+                let keys = Object.keys(filteredData[0]).filter(k => !k.toLowerCase().includes('timestamp') && !k.toLowerCase().includes('waktu'));
+                filteredData.forEach((row, index) => {
+                    let tr = `<tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem; text-align: center;">${index + 1}</td>`;
+                    keys.forEach(k => {
+                        let val = row[k] !== undefined && row[k] !== null ? row[k] : '-';
+                        if(typeof val === 'number') val = Math.round(val * 10) / 10;
+                        tr += `<td style="padding: 1rem;">${val}</td>`;
+                    });
+                    tr += `</tr>`;
+                    tbody.innerHTML += tr;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="100%" style="padding: 1rem; text-align: center; color: var(--text-muted);">Tidak ada data Post-Test yang cocok.</td></tr>`;
+            }
+        }
+
+        function exportToPDF(type) {
+            const { jsPDF } = window.jspdf;
+            
+            // Gunakan mode landscape jika kolomnya banyak (Pre-Test / Post-Test)
+            const orientation = (type === 'pretest' || type === 'posttest') ? 'l' : 'p';
+            const doc = new jsPDF(orientation, 'pt', 'a4');
+
+            let title = '';
+            let columns = [];
+            let rows = [];
+
+            const getVal = (row, possibleKeys) => {
+                const keys = Object.keys(row);
+                const foundKey = keys.find(k => possibleKeys.some(pk => k.toLowerCase().includes(pk)));
+                return foundKey ? row[foundKey] : '-';
+            };
+
+            if (type === 'absensi') {
+                title = 'Laporan Presensi Kehadiran Sosialisasi SIMAKPI';
+                columns = ['No', 'Nama', 'NIM/NIDN', 'Peran', 'Waktu', 'Tanda Tangan'];
+                currentFilteredData.forEach((row, idx) => {
+                    const nama = getVal(row, ['nama']);
+                    const nim = getVal(row, ['nim', 'nidn']);
+                    const peran = getVal(row, ['peran', 'role']);
+                    let waktu = getVal(row, ['timestamp', 'waktu']);
+                    if (waktu && typeof waktu === 'string' && waktu.includes('T')) {
+                        waktu = new Date(waktu).toLocaleString('id-ID');
+                    }
+                    const ttd = getVal(row, ['tanda', 'ttd', 'signature', 'bukti']);
+                    
+                    rows.push([idx + 1, nama, nim, peran, waktu, ttd]);
+                });
+            } else if (type === 'pretest' && currentFilteredPreTest.length > 0) {
+                title = 'Laporan Evaluasi Pre-Test Sosialisasi SIMAKPI';
+                let sampleRow = currentFilteredPreTest[0];
+                let keys = Object.keys(sampleRow).filter(k => !k.toLowerCase().includes('timestamp') && !k.toLowerCase().includes('waktu'));
+                columns = ['No', ...keys.map(k => k.match(/^\d+\./) ? "Q" + k.split('.')[0] : k)];
+                
+                currentFilteredPreTest.forEach((row, idx) => {
+                    let r = [idx + 1];
+                    keys.forEach(k => {
+                        let val = row[k];
+                        if(typeof val === 'number') val = Math.round(val * 10) / 10;
+                        r.push(val !== undefined && val !== null ? val : '-');
+                    });
+                    rows.push(r);
+                });
+            } else if (type === 'posttest' && currentFilteredPostTest.length > 0) {
+                title = 'Laporan Evaluasi Post-Test Sosialisasi SIMAKPI';
+                let sampleRow = currentFilteredPostTest[0];
+                let keys = Object.keys(sampleRow).filter(k => !k.toLowerCase().includes('timestamp') && !k.toLowerCase().includes('waktu'));
+                columns = ['No', ...keys.map(k => k.match(/^\d+\./) ? "Q" + k.split('.')[0] : k)];
+                
+                currentFilteredPostTest.forEach((row, idx) => {
+                    let r = [idx + 1];
+                    keys.forEach(k => {
+                        let val = row[k];
+                        if(typeof val === 'number') val = Math.round(val * 10) / 10;
+                        r.push(val !== undefined && val !== null ? val : '-');
+                    });
+                    rows.push(r);
+                });
+            }
+
+            // Header/Kop
+            doc.setFontSize(16);
+            doc.text(title, 40, 40);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text('Dicetak pada: ' + new Date().toLocaleString('id-ID'), 40, 55);
+
+            // Pengaturan AutoTable dengan dukungan hook gambar untuk tanda tangan
+            const autoTableOptions = {
+                head: [columns],
+                body: rows,
+                startY: 70,
+                theme: 'grid',
+                headStyles: { fillColor: [79, 70, 229] }, // Primary color
+                alternateRowStyles: { fillColor: [248, 250, 252] },
+                styles: { font: 'helvetica', fontSize: 9 }
+            };
+
+            // Hook untuk menggambar Tanda Tangan Digital pada tabel absensi
+            if (type === 'absensi') {
+                autoTableOptions.didParseCell = function(data) {
+                    // Jika kolom ke-6 (index 5) dan di bagian body (bukan header)
+                    if (data.column.index === 5 && data.section === 'body') {
+                        data.cell.styles.minCellHeight = 40; // Tinggikan baris untuk gambar
+                        const rawTtd = data.cell.raw;
+                        if (rawTtd && typeof rawTtd === 'string' && rawTtd.startsWith('data:image')) {
+                            data.cell.rawImage = rawTtd; 
+                            data.cell.text = ['']; // Kosongkan text (agar base64 yg panjang tidak tercetak)
+                        } else {
+                            data.cell.text = ['Tidak ada'];
+                        }
+                    }
+                };
+                autoTableOptions.didDrawCell = function(data) {
+                    if (data.column.index === 5 && data.section === 'body' && data.cell.rawImage) {
+                        try {
+                            doc.addImage(data.cell.rawImage, 'PNG', data.cell.x + 5, data.cell.y + 5, 60, 30);
+                        } catch (e) {
+                            console.error('Failed to add image to PDF', e);
+                        }
+                    }
+                };
+            }
+
+            doc.autoTable(autoTableOptions);
+            doc.save(`Laporan_${type}_SIMAKPI_${Date.now()}.pdf`);
+        }
+
+        function animateValue(id, start, end, duration) {
+            if (start === end) return;
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function renderChart(preData, postData) {
+            const ctx = document.getElementById('analysisChart').getContext('2d');
+            const theme = document.documentElement.getAttribute('data-theme');
+            const textColor = theme === 'dark' ? '#f8fafc' : '#0f172a';
+            const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+
+            if(chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const labels = Array.from({length: 13}, (_, i) => 'Q' + (i + 1));
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Rata-rata Pre-Test',
+                            data: preData,
+                            backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                            borderColor: 'rgba(245, 158, 11, 1)',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Rata-rata Post-Test',
+                            data: postData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { family: "'Inter', sans-serif" } } },
+                        title: {
+                            display: true,
+                            text: 'Perbandingan Tingkat Pemahaman (Pre vs Post)',
+                            color: textColor,
+                            font: { size: 16, family: "'Outfit', sans-serif", weight: 'bold' },
+                            padding: { bottom: 20 }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { family: "'Outfit', sans-serif", size: 14 },
+                            bodyFont: { family: "'Inter', sans-serif", size: 13 },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, font: { family: "'Inter', sans-serif" } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { family: "'Inter', sans-serif" } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
